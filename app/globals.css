@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------
+   NASJ MEDIA — design tokens
+   --------------------------------------------- */
+@theme {
+  --color-obsidian: #111111;
+  --color-surface: #1c1b19; /* derived from Obsidian for bands and panels */
+  --color-ivory: #e9e5de;
+  --color-ivory-soft: #b9b4ac; /* body copy on Obsidian (9.4:1) */
+  --color-bronze: #a58c70;
+  --color-stone: #777b76; /* rules, inactive marks */
+  --color-muted: #858984; /* small secondary text, passes AA on Obsidian (5.3:1) */
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+
+  --ease-weave: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-obsidian);
+    color: var(--color-ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  ::selection {
+    background: var(--color-bronze);
+    color: var(--color-obsidian);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bronze);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------------------------------------------
+   Supporting CSS animations (Framer handles the rest)
+   --------------------------------------------- */
+@keyframes weft-drift {
+  to {
+    transform: translateX(-60px);
+  }
+}
+@keyframes warp-drift {
+  to {
+    transform: translateY(-60px);
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes scroll-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.1% {
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+@utility animate-weft {
+  animation: weft-drift 14s linear infinite;
+}
+@utility animate-warp {
+  animation: warp-drift 20s linear infinite;
+}
+@utility animate-marquee {
+  animation: marquee 46s linear infinite;
+}
+@utility animate-cue {
+  animation: scroll-cue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* Underline "thread" that draws in on hover */
+@utility thread-link {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    height: 1px;
+    background: var(--color-bronze);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.5s var(--ease-weave);
+  }
+  &:hover::after,
+  &:focus-visible::after,
+  &[aria-current="true"]::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-weft,
+  .animate-warp,
+  .animate-marquee,
+  .animate-cue {
+    animation: none;
+  }
+}
